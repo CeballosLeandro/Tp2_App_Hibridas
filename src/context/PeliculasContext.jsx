@@ -1,134 +1,16 @@
-
-import { createContext, useContext, useEffect, useState } from 'react';
-
-import {
-  obtenerPeliculas,
-  obtenerCategorias,
-  guardarPeliculas,
-  guardarCategorias
-} from '../services/almacenamiento';
-
-const PeliculasContext = createContext();
-
-export function PeliculasProvider({ children }) {
-
-  //estados iniciales
-  const [peliculas, setPeliculas] = useState(obtenerPeliculas);
-  const [categorias, setCategorias] = useState(obtenerCategorias);
-
-  //persistencia pelis
-  useEffect(() => {
-    guardarPeliculas(peliculas);
-  }, [peliculas]);
-
-  //persistencia categorias
-  useEffect(() => {
-    guardarCategorias(categorias);
-  }, [categorias]);
-
-  //nuevo id
-  function generarId(elementos) {
-    if (elementos.length === 0) return 1;
-
-    return Math.max(...elementos.map((elemento) => elemento.id)) + 1;
-  }
-
-  //peliculas
-  function agregarPelicula(nuevaPelicula) {
-    const pelicula = {
-      ...nuevaPelicula,
-      id: generarId(peliculas)
-    };
-
-    setPeliculas((previas) => [...previas, pelicula]);
-
-    return pelicula;
-  }
-
-  function editarPelicula(id, datosActualizados) {
-    setPeliculas((previas) =>
-      previas.map((pelicula) =>
-        pelicula.id === id
-          ? { ...pelicula, ...datosActualizados, id }
-          : pelicula
-      )
-    );
-  }
-
-  function eliminarPelicula(id) {
-    setPeliculas((previas) =>
-      previas.filter((pelicula) => pelicula.id !== id)
-    );
-  }
-
-  //categorias
-  function agregarCategoria(nuevaCategoria) {
-    const categoria = {
-      ...nuevaCategoria,
-      id: generarId(categorias)
-    };
-
-    setCategorias((previas) => [...previas, categoria]);
-
-    return categoria;
-  }
-
-  function editarCategoria(id, datosActualizados) {
-    setCategorias((previas) =>
-      previas.map((categoria) =>
-        categoria.id === id
-          ? { ...categoria, ...datosActualizados, id }
-          : categoria
-      )
-    );
-  }
-
-  function eliminarCategoria(id) {
-    setCategorias((previas) =>
-      previas.filter((categoria) => categoria.id !== id)
-    );
-
-    //quitar categoria
-    setPeliculas((previas) =>
-      previas.map((pelicula) => ({
-        ...pelicula,
-        categoriaIds: (pelicula.categoriaIds || []).filter(
-        (categoriaId) => categoriaId !== id
-        )
-      }))
-    );
-  }
-
-  //valores contexto
-  const valor = {
-    peliculas,
-    categorias,
-
-    agregarPelicula,
-    editarPelicula,
-    eliminarPelicula,
-
-    agregarCategoria,
-    editarCategoria,
-    eliminarCategoria
-  };
-
-  return (
-    <PeliculasContext.Provider value={valor}>
-      {children}
-    </PeliculasContext.Provider>
-  );
+﻿import { createContext, useContext, useEffect, useState } from 'react';
+import { api } from '../services/api';
+const PeliculasContext=createContext();
+export function PeliculasProvider({children}) {
+ const [peliculas,setPeliculas]=useState([]), [categorias,setCategorias]=useState([]), [cargando,setCargando]=useState(true), [error,setError]=useState('');
+ async function cargar(){ setCargando(true);try{const [p,c]=await Promise.all([api.peliculas(),api.categorias()]);setPeliculas(p);setCategorias(c);setError('')}catch(e){setError(e.message)}finally{setCargando(false)} }
+ useEffect(()=>{cargar()},[]);
+ async function agregarPelicula(datos){const x=await api.crearPelicula(datos);setPeliculas(prev=>[...prev,x]);return x}
+ async function editarPelicula(id,datos){const x=await api.editarPelicula(id,datos);setPeliculas(prev=>prev.map(p=>p.id===id?x:p));return x}
+ async function eliminarPelicula(id){await api.eliminarPelicula(id);setPeliculas(prev=>prev.filter(p=>p.id!==id))}
+ async function agregarCategoria(datos){const x=await api.crearCategoria(datos);setCategorias(prev=>[...prev,x]);return x}
+ async function editarCategoria(id,datos){const x=await api.editarCategoria(id,datos);setCategorias(prev=>prev.map(c=>c.id===id?x:c));return x}
+ async function eliminarCategoria(id){await api.eliminarCategoria(id);setCategorias(prev=>prev.filter(c=>c.id!==id));setPeliculas(prev=>prev.map(p=>({...p,categoriaIds:(p.categoriaIds||[]).filter(x=>x!==id)})))}
+ return <PeliculasContext.Provider value={{peliculas,categorias,cargando,error,recargar:cargar,agregarPelicula,editarPelicula,eliminarPelicula,agregarCategoria,editarCategoria,eliminarCategoria}}>{children}</PeliculasContext.Provider>
 }
-
-// Hook para utilizar contexto
-export function usePeliculas() {
-  const contexto = useContext(PeliculasContext);
-
-  if (!contexto) {
-    throw new Error(
-      'usePeliculas debe utilizarse dentro de PeliculasProvider'
-    );
-  }
-
-  return contexto;
-}
+export function usePeliculas(){const x=useContext(PeliculasContext);if(!x)throw Error('usePeliculas debe utilizarse dentro de PeliculasProvider');return x}

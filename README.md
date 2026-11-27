@@ -1,104 +1,94 @@
-# Vivi Show
+﻿# Vivi Show
+
+Aplicación web para explorar películas y series, guardar favoritos y administrar un catálogo por categorías.
+
 ## Integrantes
+
 - Ceballos Leandro
 - Mijael Ayala
-## Tecnologías utilizadas
 
-- React
-- JavaScript
-- Vite
-- React Router
-- CSS
-- Lucide React
-- LocalStorage
-- Archivos JSON para los datos iniciales
+## Tecnologías y arquitectura
 
-## Funcionalidades
+- **Frontend:** React, Vite, React Router y CSS. La UI usa contextos y hooks para sesión, catálogo y favoritos.
+- **Backend:** API REST con Node.js y Express, organizada en `backend/routes`, `backend/models` y `backend/seed.js`.
+- **Base de datos:** MongoDB mediante Mongoose. Al iniciar, una base vacía recibe el catálogo de `backend/data`.
+- **Comunicación:** `fetch` desde `src/services/api.js`; configura su base con `VITE_API_URL`.
 
-### Usuarios
+## Ejecución local
 
-- Registro de nuevos usuarios.
-- Inicio y cierre de sesión.
-- Persistencia de sesión al recargar la página.
-- Validación de campos obligatorios y control de datos.
+Requisitos: Node.js 20 o superior, npm y una instancia de MongoDB accesible.
 
-### Catálogo
+1. Instalar las dependencias del frontend: `npm install`.
+2. Instalar las dependencias del backend: `npm --prefix backend install`.
+3. Copiar `backend/.env.example` a `backend/.env` y configurar `MONGODB_URI`, `PORT` y `CORS_ORIGIN`.
+4. Copiar `.env.example` a `.env` (o `.env.local`) y establecer `VITE_API_URL=http://localhost:3000/api`.
+5. Iniciar la API: `npm run backend:dev`.
+6. En otra terminal, iniciar React: `npm run dev`.
 
-- Visualización de películas y series.
-- Búsqueda por título y director.
-- Filtrado por tipo, categoría y año.
-- Paginación de resultados.
-- Detalle de cada contenido.
+La API incluye `GET /api/health` para comprobar disponibilidad y conexión a MongoDB.
 
-### Favoritos
+## Despliegue en Vercel
 
-- Agregar y quitar contenidos de favoritos.
-- Listado de contenidos favoritos.
-- Favoritos independientes para cada usuario.
+El repositorio está preparado para publicar frontend y backend como **dos proyectos Vercel conectados al mismo repositorio**. La base MongoDB debe estar disponible por Internet (por ejemplo, MongoDB Atlas), y el acceso de red debe permitir conexiones desde Vercel.
 
-### Panel administrativo
+### API (proyecto backend)
 
-- Acceso exclusivo para administradores.
-- CRUD de películas, categorias y series.
+1. En Vercel, importa el repositorio y asigna **Root Directory** a `backend`.
+2. Deja que Vercel detecte Express/Node.js; usa `npm install` como instalación y no configures un comando de salida estática.
+3. En **Settings → Environment Variables**, agrega:
+   - `MONGODB_URI`: la URI completa de MongoDB Atlas.
+   - `CORS_ORIGIN`: el origen del frontend, por ejemplo `https://vivi-show.vercel.app` (sin `/` final).
+4. Despliega. La API exporta la aplicación Express como función de Vercel y abre la conexión a MongoDB bajo demanda.
+5. Comprueba `https://<dominio-api>/api/health` y confirma que la respuesta indique `"database":"conectada"`.
 
-## Usuarios de prueba
+Las instancias serverless pueden abrir varias conexiones a MongoDB; el proyecto reutiliza la conexión dentro de cada instancia caliente. En Atlas conviene configurar el Network Access para permitir conexiones de Vercel. Si la lista de IP de salida de tu plan de hosting no es fija, Atlas puede requerir permitir `0.0.0.0/0`; usa credenciales de base con permisos mínimos y una contraseña fuerte.
+
+### Frontend (proyecto raíz)
+
+1. Importa nuevamente el repositorio como un segundo proyecto Vercel y deja **Root Directory** en la raíz del repositorio.
+2. Framework: Vite. Build command: `npm run build`. Output directory: `dist`.
+3. En **Settings → Environment Variables**, agrega `VITE_API_URL=https://<dominio-api>/api` y reemplaza el dominio por el asignado a la API.
+4. Despliega. `vercel.json` ya configura el fallback a `index.html` para permitir abrir directamente las rutas de React Router.
+5. Si Vercel asigna otro dominio al frontend, actualiza `CORS_ORIGIN` en el proyecto backend con ese origen y vuelve a desplegar la API.
+
+No se deben agregar comillas a los valores de las variables de entorno. Después de cambiar una variable de Vite, es necesario crear un nuevo despliegue porque se incorpora durante la compilación del frontend.
+
+## Endpoints principales
+
+| Método | Ruta | Acción |
+|---|---|---|
+| GET, POST | `/api/peliculas` | Listar y crear películas/series |
+| GET, PUT, DELETE | `/api/peliculas/:id` | Consultar, actualizar y eliminar un contenido |
+| GET, POST | `/api/categorias` | Listar y crear categorías |
+| GET, PUT, DELETE | `/api/categorias/:id` | Consultar, actualizar y eliminar una categoría |
+| POST | `/api/usuarios/login` | Iniciar sesión |
+| POST | `/api/usuarios/registro` | Registrar usuario común |
+| GET | `/api/usuarios` | Listar usuarios sin contraseñas |
+| PUT | `/api/usuarios/:id/favoritos` | Actualizar favoritos |
+| GET | `/api/health` | Estado de API y base de datos |
+
+## Usuarios de demostración
 
 | Rol | Email | Contraseña |
 |---|---|---|
-| Administrador | admin@vivi.com | admin123 |
-| Usuario común | usuario@vivi.com | usuario123 |
+| Administrador | `admin@vivi.com` | `admin123` |
+| Usuario | `usuario@vivi.com` | `usuario123` |
 
-## Instalación y ejecución
+El registro público siempre crea usuarios con rol `usuario`.
 
-### Requisitos
+## URLs de publicación
 
-- Node.js instalado.
-- npm instalado.
+Completar después de desplegar:
 
-### Pasos
+- Frontend: pendiente.
+- Backend: pendiente.
 
-1. Clonar repositorio:
+## Capturas
 
-   ```bash
-   git clone URL_DEL_REPOSITORIO
-   ```
+Las capturas actuales están en `public/capturas/`:
 
-2. Ingresar a la carpeta del proyecto:
-
-   ```bash
-   cd vivi-show
-   ```
-
-3. Instalar las dependencias:
-
-   ```bash
-   npm install
-   ```
-
-4. Iniciar el proyecto:
-
-   ```bash
-   npm run dev
-   ```
-
-## Capturas de pantalla
-
-### Inicio y catálogo
-
-![Página de inicio](public/capturas/inicio.PNG)
-
-### Detalle de contenido
-
-![Detalle de película o serie](public/capturas/detalle.png)
-
-### Mis favoritos
-
-![Página de favoritos](public/capturas/favoritos.png)
-
-### Inicio de sesión
-
-![Página de inicio de sesión](public/capturas/login.png)
-
-### Panel administrativo
-
-![Panel administrativo](public/capturas/admin.png)
+- Inicio: ![Inicio y catálogo](public/capturas/inicio.PNG)
+- Login: ![Inicio de sesión](public/capturas/login.PNG)
+- Favoritos: ![Favoritos](public/capturas/favoritos.PNG)
+- Detalle: ![Detalle](public/capturas/detalle.PNG)
+- Administración: ![Panel administrativo](public/capturas/admin.PNG)

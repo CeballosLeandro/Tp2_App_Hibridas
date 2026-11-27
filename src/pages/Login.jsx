@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useNavigate, Navigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -18,21 +18,21 @@ function Login() {
     return <Navigate to="/" replace />;
   }
 
-  function manejarEnvio(evento) {
+  async function manejarEnvio(evento) {
     evento.preventDefault();
     setError('');
 
     if (!campoObligatorio(email) || !campoObligatorio(password)) {
-      setError('Completá todos los campos.');
+      setError('CompletÃ¡ todos los campos.');
       return;
     }
 
     if (!validarEmail(email)) {
-      setError('Ingresá un correo electrónico válido.');
+      setError('IngresÃ¡ un correo electrÃ³nico vÃ¡lido.');
       return;
     }
 
-    const resultado = iniciarSesion(email, password);
+    const resultado = await iniciarSesion(email, password);
 
     if (!resultado.exito) {
       setError(resultado.mensaje);
@@ -45,11 +45,11 @@ function Login() {
   return (
     <section className="pagina-auth">
       <div className="formulario-auth">
-        <h1>¡Bienvenido de nuevo!</h1>
-        <p>Iniciá sesión para continuar disfrutando de Vivi Show.</p>
+        <h1>Â¡Bienvenido de nuevo!</h1>
+        <p>IniciÃ¡ sesiÃ³n para continuar disfrutando de Vivi Show.</p>
 
         <form onSubmit={manejarEnvio}>
-          <label htmlFor="email">Correo electrónico</label>
+          <label htmlFor="email">Correo electrÃ³nico</label>
           <input
             id="email"
             type="email"
@@ -59,23 +59,23 @@ function Login() {
             required
           />
 
-          <label htmlFor="password">Contraseña</label>
+          <label htmlFor="password">ContraseÃ±a</label>
           <input
             id="password"
             type="password"
             value={password}
             onChange={(evento) => setPassword(evento.target.value)}
-            placeholder="Ingresá tu contraseña"
+            placeholder="IngresÃ¡ tu contraseÃ±a"
             required
           />
 
           {error && <p className="mensaje-error">{error}</p>}
 
-          <button type="submit">Iniciar sesión</button>
+          <button type="submit">Iniciar sesiÃ³n</button>
         </form>
 
         <p>
-          ¿Todavía no tenés cuenta?{' '}
+          Â¿TodavÃ­a no tenÃ©s cuenta?{' '}
           <Link to="/registro">Registrate</Link>
         </p>
       </div>
@@ -84,3 +84,4 @@ function Login() {
 }
 
 export default Login;
+

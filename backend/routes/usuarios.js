@@ -1,0 +1,8 @@
+﻿import { Router } from 'express'; import Usuario from '../models/Usuario.js';
+const router=Router();
+const publico=u=>({id:u.id,nombre:u.nombre,email:u.email,rol:u.rol,favoritos:u.favoritos||[]});
+router.post('/login',async(q,r)=>{try{const u=await Usuario.findOne({email:q.body.email?.trim().toLowerCase()}).select('+password');if(!u||u.password!==q.body.password)return r.status(401).json({mensaje:'El email o la contraseña son incorrectos.'});r.json(publico(u))}catch(e){r.status(500).json({mensaje:e.message})}});
+router.post('/registro',async(q,r)=>{try{const {nombre,email,password}=q.body;if(!nombre?.trim()||!email||!password||password.length<6)return r.status(400).json({mensaje:'Nombre, email y contraseña (mínimo 6 caracteres) son obligatorios.'});if(await Usuario.exists({email:email.trim().toLowerCase()}))return r.status(409).json({mensaje:'Ya existe una cuenta con ese email.'});const id=(await Usuario.findOne().sort({id:-1}))?.id||0;const u=await Usuario.create({id:id+1,nombre:nombre.trim(),email:email.trim().toLowerCase(),password,rol:'usuario',favoritos:[]});r.status(201).json(publico(u))}catch(e){r.status(400).json({mensaje:e.message})}});
+router.get('/',async(_q,r)=>{try{r.json((await Usuario.find().sort({id:1})).map(publico))}catch(e){r.status(500).json({mensaje:e.message})}});
+router.put('/:id/favoritos',async(q,r)=>{try{const ids=q.body.favoritos;if(!Array.isArray(ids))return r.status(400).json({mensaje:'favoritos debe ser una lista'});const u=await Usuario.findOneAndUpdate({id:Number(q.params.id)},{$set:{favoritos:ids.map(Number)}},{new:true});u?r.json(publico(u)):r.status(404).json({mensaje:'Usuario no encontrado'})}catch(e){r.status(500).json({mensaje:e.message})}});
+export default router;

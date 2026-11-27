@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 
 import { usePeliculas } from '../context/PeliculasContext';
 
@@ -24,23 +24,23 @@ function Admin() {
   const [peliculaSeleccionada, setPeliculaSeleccionada] = useState(null);
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState(null);
 
-  function guardarPelicula(datos) {
+  async function guardarPelicula(datos) {
     if (peliculaSeleccionada) {
-      editarPelicula(peliculaSeleccionada.id, datos);
+      await editarPelicula(peliculaSeleccionada.id, datos);
     } else {
-      agregarPelicula(datos);
+      await agregarPelicula(datos);
     }
 
     setPeliculaSeleccionada(null);
   }
 
-  function manejarEliminarPelicula(id) {
+  async function manejarEliminarPelicula(id) {
     const confirmar = window.confirm(
-      '¿Estás seguro de que querés eliminar este contenido?'
+      'Â¿EstÃ¡s seguro de que querÃ©s eliminar este contenido?'
     );
 
     if (confirmar) {
-      eliminarPelicula(id);
+      await eliminarPelicula(id);
 
       if (peliculaSeleccionada?.id === id) {
         setPeliculaSeleccionada(null);
@@ -48,7 +48,7 @@ function Admin() {
     }
   }
 
-  function guardarCategoria(nombre) {
+  async function guardarCategoria(nombre) {
     const nombreExiste = categorias.some(
       (categoria) =>
         categoria.nombre.toLowerCase() === nombre.toLowerCase() &&
@@ -56,26 +56,26 @@ function Admin() {
     );
 
     if (nombreExiste) {
-      window.alert('Ya existe una categoría con ese nombre.');
+      window.alert('Ya existe una categorÃ­a con ese nombre.');
       return;
     }
 
     if (categoriaSeleccionada) {
-      editarCategoria(categoriaSeleccionada.id, { nombre });
+      await editarCategoria(categoriaSeleccionada.id, { nombre });
     } else {
-      agregarCategoria({ nombre });
+      await agregarCategoria({ nombre });
     }
 
     setCategoriaSeleccionada(null);
   }
 
-  function manejarEliminarCategoria(id) {
+  async function manejarEliminarCategoria(id) {
     const confirmar = window.confirm(
-      '¿Eliminar esta categoría? También se quitará de las películas y series asociadas.'
+      'Â¿Eliminar esta categorÃ­a? TambiÃ©n se quitarÃ¡ de las pelÃ­culas y series asociadas.'
     );
 
     if (confirmar) {
-      eliminarCategoria(id);
+      await eliminarCategoria(id);
 
       if (categoriaSeleccionada?.id === id) {
         setCategoriaSeleccionada(null);
@@ -88,25 +88,25 @@ function Admin() {
 
       <div className="admin-encabezado">
         <div>
-          <span className="admin-etiqueta">ADMINISTRACIÓN</span>
-          <h1>Panel de administración</h1>
-          <p>Gestioná el catálogo de Vivi Show.</p>
+          <span className="admin-etiqueta">ADMINISTRACIÃ“N</span>
+          <h1>Panel de administraciÃ³n</h1>
+          <p>GestionÃ¡ el catÃ¡logo de Vivi Show.</p>
         </div>
       </div>
 
       <div className="admin-resumen">
         <article className="admin-resumen-card">
-          <span>Películas y series</span>
+          <span>PelÃ­culas y series</span>
           <strong>{peliculas.length}</strong>
         </article>
 
         <article className="admin-resumen-card">
-          <span>Categorías</span>
+          <span>CategorÃ­as</span>
           <strong>{categorias.length}</strong>
         </article>
 
         <article className="admin-resumen-card">
-          <span>Películas</span>
+          <span>PelÃ­culas</span>
           <strong>
             {peliculas.filter((item) => item.tipo === 'pelicula').length}
           </strong>
@@ -126,7 +126,7 @@ function Admin() {
           className={seccion === 'peliculas' ? 'activa' : ''}
           onClick={() => setSeccion('peliculas')}
         >
-          Películas y series
+          PelÃ­culas y series
         </button>
 
         <button
@@ -134,7 +134,7 @@ function Admin() {
           className={seccion === 'categorias' ? 'activa' : ''}
           onClick={() => setSeccion('categorias')}
         >
-          Categorías
+          CategorÃ­as
         </button>
       </div>
 
@@ -142,8 +142,8 @@ function Admin() {
         <div className="admin-seccion">
           <div className="admin-seccion-encabezado">
             <div>
-              <h2>Gestión del catálogo</h2>
-              <p>Agregá, modificá o eliminá películas y series.</p>
+              <h2>GestiÃ³n del catÃ¡logo</h2>
+              <p>AgregÃ¡, modificÃ¡ o eliminÃ¡ pelÃ­culas y series.</p>
             </div>
           </div>
 
@@ -167,8 +167,8 @@ function Admin() {
         <div className="admin-seccion">
           <div className="admin-seccion-encabezado">
             <div>
-              <h2>Gestión de categorías</h2>
-              <p>Organizá el catálogo mediante categorías.</p>
+              <h2>GestiÃ³n de categorÃ­as</h2>
+              <p>OrganizÃ¡ el catÃ¡logo mediante categorÃ­as.</p>
             </div>
           </div>
 
@@ -178,7 +178,7 @@ function Admin() {
             onCancelar={() => setCategoriaSeleccionada(null)}
           />
 
-          <h3>Categorías registradas</h3>
+          <h3>CategorÃ­as registradas</h3>
 
           <TablaCategorias
             categorias={categorias}
@@ -194,3 +194,4 @@ function Admin() {
 }
 
 export default Admin;
+
