@@ -32,22 +32,22 @@ function Registro() {
       !campoObligatorio(password) ||
       !campoObligatorio(confirmacion)
     ) {
-      setError('CompletÃ¡ todos los campos.');
+      setError('Completá todos los campos.');
       return;
     }
 
     if (!validarEmail(email)) {
-      setError('IngresÃ¡ un correo electrÃ³nico vÃ¡lido.');
+      setError('Ingresá un correo electrónico válido.');
       return;
     }
 
     if (!validarPassword(password)) {
-      setError('La contraseÃ±a debe tener al menos 6 caracteres.');
+      setError('La contraseña debe tener al menos 6 caracteres.');
       return;
     }
 
     if (!coincidenPasswords(password, confirmacion)) {
-      setError('Las contraseÃ±as no coinciden.');
+      setError('Las contraseñas no coinciden.');
       return;
     }
 
@@ -65,7 +65,7 @@ function Registro() {
     <section className="pagina-auth">
       <div className="formulario-auth">
         <h1>Crear una cuenta</h1>
-        <p>Registrate para descubrir tu prÃ³ximo contenido favorito.</p>
+        <p>Registrate para descubrir tu próximo contenido favorito.</p>
 
         <form onSubmit={manejarEnvio}>
           <label htmlFor="nombre">Nombre</label>
@@ -78,7 +78,7 @@ function Registro() {
             required
           />
 
-          <label htmlFor="email">Correo electrÃ³nico</label>
+          <label htmlFor="email">Correo electrónico</label>
           <input
             id="email"
             type="email"
@@ -88,24 +88,24 @@ function Registro() {
             required
           />
 
-          <label htmlFor="password">ContraseÃ±a</label>
+          <label htmlFor="password">Contraseña</label>
           <input
             id="password"
             type="password"
             value={password}
             onChange={(evento) => setPassword(evento.target.value)}
-            placeholder="MÃ­nimo 6 caracteres"
+            placeholder="Mínimo 6 caracteres"
             minLength={6}
             required
           />
 
-          <label htmlFor="confirmacion">Confirmar contraseÃ±a</label>
+          <label htmlFor="confirmacion">Confirmar contraseña</label>
           <input
             id="confirmacion"
             type="password"
             value={confirmacion}
             onChange={(evento) => setConfirmacion(evento.target.value)}
-            placeholder="RepetÃ­ tu contraseÃ±a"
+            placeholder="Repetí tu contraseña"
             required
           />
 
@@ -115,8 +115,8 @@ function Registro() {
         </form>
 
         <p>
-          Â¿Ya tenÃ©s una cuenta?{' '}
-          <Link to="/login">IniciÃ¡ sesiÃ³n</Link>
+          ¿Ya tenés una cuenta?{' '}
+          <Link to="/login">Iniciá sesión</Link>
         </p>
       </div>
     </section>

@@ -23,12 +23,12 @@ function Login() {
     setError('');
 
     if (!campoObligatorio(email) || !campoObligatorio(password)) {
-      setError('CompletÃ¡ todos los campos.');
+      setError('Completá todos los campos.');
       return;
     }
 
     if (!validarEmail(email)) {
-      setError('IngresÃ¡ un correo electrÃ³nico vÃ¡lido.');
+      setError('Ingresá un correo electrónico válido.');
       return;
     }
 
@@ -45,11 +45,11 @@ function Login() {
   return (
     <section className="pagina-auth">
       <div className="formulario-auth">
-        <h1>Â¡Bienvenido de nuevo!</h1>
-        <p>IniciÃ¡ sesiÃ³n para continuar disfrutando de Vivi Show.</p>
+        <h1>¡Bienvenido de nuevo!</h1>
+        <p>Iniciá sesión para continuar disfrutando de Vivi Show.</p>
 
         <form onSubmit={manejarEnvio}>
-          <label htmlFor="email">Correo electrÃ³nico</label>
+          <label htmlFor="email">Correo electrónico</label>
           <input
             id="email"
             type="email"
@@ -59,23 +59,23 @@ function Login() {
             required
           />
 
-          <label htmlFor="password">ContraseÃ±a</label>
+          <label htmlFor="password">Contraseña</label>
           <input
             id="password"
             type="password"
             value={password}
             onChange={(evento) => setPassword(evento.target.value)}
-            placeholder="IngresÃ¡ tu contraseÃ±a"
+            placeholder="Ingresá tu contraseña"
             required
           />
 
           {error && <p className="mensaje-error">{error}</p>}
 
-          <button type="submit">Iniciar sesiÃ³n</button>
+          <button type="submit">Iniciar sesión</button>
         </form>
 
         <p>
-          Â¿TodavÃ­a no tenÃ©s cuenta?{' '}
+          ¿Todavía no tenés cuenta?{' '}
           <Link to="/registro">Registrate</Link>
         </p>
       </div>
